@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.venv/
+runs/
+data/
+!web/public/models/*.gbx
+web/node_modules/
+web/dist/
+.pytest_cache/
+.DS_Store
