@@ -28,7 +28,7 @@ export function createFindings(ctx: Ctx, onLoad: () => void): View {
       "p",
       { class: "lede" },
       "These are measured, not hand-picked. For each behaviour the analysis script switched off every head one at a time, ",
-      "then the whole circuit it found, then the same number of random heads for comparison.",
+      "then the whole circuit it found, then the same number of random heads and neurons for comparison.",
       t ? ` The model was trained for ${t.steps ?? "?"} steps, has ${t.params ? compact(t.params) : "?"} parameters and reaches ${t.val_loss !== undefined ? fmt(t.val_loss) : "?"} nats of validation loss.` : "",
     ),
   );
@@ -103,10 +103,15 @@ function metricTable(b: Behaviour): HTMLElement {
       null,
       row("Intact model", fmt(metric.clean), metric.unit),
       row("Circuit switched off", fmt(circuit.metric), `${signed(circuit.metric - metric.clean)} vs intact`),
-      rb ? row("Random heads switched off", `${fmt(rb.metric_mean)} \u00b1 ${fmt(rb.metric_std)}`, `mean \u00b1 std over ${rb.n} draws of the same size`) : null,
-      metric.random !== undefined ? row("Uniform guessing", fmt(metric.random), "chance level") : null,
+      rb ? row("Random parts switched off", `${fmt(rb.metric_mean)} \u00b1 ${fmt(rb.metric_std)}`, `mean \u00b1 std over ${rb.n} draws of the same size`) : null,
+      metric.random !== undefined ? row(refLabel(metric), fmt(metric.random), "reference point") : null,
     ),
   );
+}
+
+function refLabel(metric: Behaviour["metric"]): string {
+  const label = (metric as { random_label?: string }).random_label;
+  return label ? label.charAt(0).toUpperCase() + label.slice(1) : "Reference";
 }
 
 /** One axis with the reference points of a behaviour, so their spacing is visible at a glance. */
@@ -117,7 +122,7 @@ function metricLine(b: Behaviour): HTMLElement {
     { label: "circuit off", v: b.circuit.metric, cls: "pt-circuit" },
   ];
   if (rb) pts.push({ label: "random off", v: rb.metric_mean, cls: "pt-random" });
-  if (b.metric.random !== undefined) pts.push({ label: "chance", v: b.metric.random, cls: "pt-chance" });
+  if (b.metric.random !== undefined) pts.push({ label: "reference", v: b.metric.random, cls: "pt-chance" });
   const vals = pts.map((p) => p.v);
   if (rb) vals.push(rb.metric_mean - rb.metric_std, rb.metric_mean + rb.metric_std);
   const lo = Math.min(...vals);
