@@ -23,7 +23,6 @@ import json
 import struct
 from pathlib import Path
 
-import numpy as np
 import torch
 
 from .model import GPT, load_checkpoint
