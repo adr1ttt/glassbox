@@ -136,6 +136,9 @@ def main(argv=None):
     while step < t["steps"]:
         for g in opt.param_groups:
             g["lr"] = lr_at(step, t)
+        # Early on every row carries a copy task, so the model forms its
+        # copying heads before it settles into memorising the corpus.
+        train.repeat_frac = 1.0 if step < t.get("copy_warmup", 0) else t.get("repeat_frac", 0.0)
         opt.zero_grad(set_to_none=True)
         for _ in range(accum):
             x, y = train.sample(device)

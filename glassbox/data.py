@@ -121,10 +121,11 @@ class Batches:
         self.ids = np.memmap(path, dtype=np.uint16, mode="r")
         self.n_ctx, self.batch_size = n_ctx, batch_size
         self.rng = np.random.default_rng(seed)
-        # Fraction of rows that get a passage from earlier in the row pasted
-        # again further on. A small corpus rarely repeats itself inside one
-        # context window, so without this the model has little reason to
-        # learn in-context copying.
+        # Fraction of rows that get a span of random tokens written in twice.
+        # Tiny Shakespeare is small enough to memorise and rarely repeats
+        # itself inside one window, so a model trained on it alone never
+        # learns in-context copying. Random spans can only be predicted the
+        # second time by looking back at the first.
         self.repeat_frac = repeat_frac
 
     def __len__(self):
@@ -143,8 +144,11 @@ class Batches:
 
     def _paste_repeats(self, chunk: np.ndarray) -> None:
         width = chunk.shape[1]
+        vocab = int(self.ids.max()) + 1
         for row in np.nonzero(self.rng.random(len(chunk)) < self.repeat_frac)[0]:
-            span = int(self.rng.integers(8, width // 3))
+            span = int(self.rng.integers(16, width // 2))
             src = int(self.rng.integers(0, width - 2 * span))
             dst = int(self.rng.integers(src + span, width - span + 1))
-            chunk[row, dst : dst + span] = chunk[row, src : src + span]
+            noise = self.rng.integers(0, vocab, span)
+            chunk[row, src : src + span] = noise
+            chunk[row, dst : dst + span] = noise
