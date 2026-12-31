@@ -1,7 +1,7 @@
 # Training the TinyStories model on your GPU
 
-`configs/tiny.json` trains on Shakespeare in a few minutes on a CPU. The model
-on the web page is bigger and is trained on
+`configs/tiny.json` trains on Shakespeare in about 40 minutes on a CPU. The
+bigger model is trained on
 [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories), which
 needs a GPU. These steps are for Windows with an RTX 4060 (8 GB) and 16 GB of
 RAM; any NVIDIA card with 8 GB or more works the same way.

@@ -5,7 +5,7 @@ forward(): which heads and neurons to knock out, how to knock them out, and
 whether to keep the intermediate activations. No forward hooks, no magic.
 
 The browser engine (web/src/engine/model.ts) mirrors this file line by line.
-Keep them in step: tests/test_parity.py exports fixtures the web tests check.
+Keep them in step: scripts/make_fixtures.py exports fixtures the web tests check.
 """
 
 from __future__ import annotations
