@@ -1,0 +1,8 @@
+{
+  "name": "stories",
+  "data": {"text": "data/tinystories.txt", "dir": "data/tinystories"},
+  "model": {"vocab_size": 4096, "n_ctx": 512, "d_model": 384, "n_layers": 8, "n_heads": 8, "d_mlp": 1536, "dropout": 0.0},
+  "train": {"steps": 20000, "batch_size": 32, "grad_accum": 2, "lr": 0.001, "min_lr": 0.0001, "warmup": 1000,
+            "weight_decay": 0.1, "bf16": true, "log_every": 100, "eval_every": 1000, "eval_iters": 50,
+            "calib_iters": 50, "seed": 0}
+}

@@ -76,6 +76,7 @@ def main(argv=None):
     ap.add_argument("config")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--steps", type=int, help="override the step count")
+    ap.add_argument("--compile", action="store_true", help="torch.compile the training step (Linux/WSL)")
     args = ap.parse_args(argv)
 
     spec = json.loads(Path(args.config).read_text())
@@ -94,11 +95,18 @@ def main(argv=None):
     autocast = torch.autocast(device_type=device, dtype=dtype) if dtype and t.get("bf16", True) else nullcontext()
     if device == "cuda":
         torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
 
     cfg = Config(**spec["model"])
     model = GPT(cfg).to(device)
+    if device != "cpu":
+        for block in model.blocks:
+            block.attn.fused = True
+    loss_fn = torch.compile(model.loss) if args.compile else model.loss
+    accum = t.get("grad_accum", 1)
     opt = torch.optim.AdamW(model.parameters(), lr=t["lr"], betas=(0.9, 0.95), weight_decay=t["weight_decay"])
-    train = Batches(data_dir / "train.bin", cfg.n_ctx, t["batch_size"], seed=t.get("seed", 0))
+    train = Batches(data_dir / "train.bin", cfg.n_ctx, t["batch_size"], seed=t.get("seed", 0),
+                    repeat_frac=t.get("repeat_frac", 0.0))
     val = Batches(data_dir / "val.bin", cfg.n_ctx, t["batch_size"], seed=1)
 
     step = 0
@@ -111,7 +119,8 @@ def main(argv=None):
         print(f"resuming from step {step}")
 
     n_params = sum(p.numel() for p in model.parameters())
-    print(f"{spec['name']}: {n_params / 1e6:.2f}M params on {device}, {len(train):,} train tokens")
+    print(f"{spec['name']}: {n_params / 1e6:.2f}M params on {device}, {len(train):,} train tokens, "
+          f"{t['batch_size'] * accum * cfg.n_ctx:,} tokens/step")
     (run / "config.json").write_text(json.dumps(spec, indent=2))
 
     def save(final=False):
@@ -127,11 +136,12 @@ def main(argv=None):
     while step < t["steps"]:
         for g in opt.param_groups:
             g["lr"] = lr_at(step, t)
-        x, y = train.sample(device)
-        with autocast:
-            loss = model.loss(x, y)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        for _ in range(accum):
+            x, y = train.sample(device)
+            with autocast:
+                loss = loss_fn(x, y)
+            (loss / accum).backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         step += 1

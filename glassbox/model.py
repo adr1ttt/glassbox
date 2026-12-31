@@ -66,16 +66,23 @@ class Attention(nn.Module):
         self.register_buffer("mask", torch.tril(torch.ones(cfg.n_ctx, cfg.n_ctx, dtype=torch.bool)), persistent=False)
         # mean of each head's output (z, before the output projection)
         self.register_buffer("head_mean", torch.zeros(cfg.n_heads, cfg.d_head))
+        # Use the fused kernel (flash attention on CUDA) when no pattern is
+        # needed. Off by default so analysis runs the plain, readable path.
+        self.fused = False
 
     def forward(self, x, ablation: Ablation | None, cache: dict | None):
         B, T, _ = x.shape
         H, Dh = self.cfg.n_heads, self.cfg.d_head
         q, k, v = self.qkv(x).split(self.cfg.d_model, dim=-1)
         q, k, v = (t.view(B, T, H, Dh).transpose(1, 2) for t in (q, k, v))
-        scores = (q @ k.transpose(-1, -2)) / math.sqrt(Dh)
-        scores = scores.masked_fill(~self.mask[:T, :T], float("-inf"))
-        pattern = scores.softmax(-1)
-        z = self.drop(pattern) @ v  # B H T Dh
+        if self.fused and cache is None:
+            p = self.drop.p if self.training else 0.0
+            z = F.scaled_dot_product_attention(q, k, v, dropout_p=p, is_causal=True)
+        else:
+            scores = (q @ k.transpose(-1, -2)) / math.sqrt(Dh)
+            scores = scores.masked_fill(~self.mask[:T, :T], float("-inf"))
+            pattern = scores.softmax(-1)
+            z = self.drop(pattern) @ v  # B H T Dh
         if cache is not None:
             cache[f"attn.{self.layer}.pattern"] = pattern
             cache[f"attn.{self.layer}.z"] = z
