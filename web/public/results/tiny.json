@@ -1,0 +1,5841 @@
+{
+ "model": "tiny",
+ "config": {
+  "vocab_size": 1024,
+  "n_ctx": 256,
+  "d_model": 192,
+  "n_layers": 4,
+  "n_heads": 6,
+  "d_mlp": 768,
+  "dropout": 0.15
+ },
+ "train": {
+  "steps": 4000,
+  "params": 2025600,
+  "val_loss": 3.6756
+ },
+ "head_scores": {
+  "previous_token": [
+   [
+    0.0514,
+    0.1711,
+    0.0908,
+    0.1575,
+    0.2514,
+    0.1941
+   ],
+   [
+    0.0611,
+    0.0413,
+    0.0668,
+    0.0546,
+    0.0773,
+    0.0456
+   ],
+   [
+    0.05,
+    0.1139,
+    0.1598,
+    0.1117,
+    0.1637,
+    0.0868
+   ],
+   [
+    0.1791,
+    0.0335,
+    0.1558,
+    0.2139,
+    0.1243,
+    0.0911
+   ]
+  ],
+  "induction": [
+   [
+    0.0113,
+    0.0014,
+    0.0032,
+    0.005,
+    0.0016,
+    0.0014
+   ],
+   [
+    0.012,
+    0.0159,
+    0.0087,
+    0.0119,
+    0.0046,
+    0.0135
+   ],
+   [
+    0.0116,
+    0.0027,
+    0.001,
+    0.002,
+    0.0003,
+    0.0055
+   ],
+   [
+    0.006,
+    0.0154,
+    0.0043,
+    0.0026,
+    0.0064,
+    0.0085
+   ]
+  ],
+  "duplicate_token": [
+   [
+    0.0096,
+    0.0007,
+    0.0022,
+    0.0034,
+    0.0009,
+    0.0007
+   ],
+   [
+    0.0095,
+    0.0111,
+    0.0065,
+    0.0099,
+    0.0033,
+    0.0126
+   ],
+   [
+    0.0086,
+    0.0016,
+    0.0004,
+    0.001,
+    0.0001,
+    0.0033
+   ],
+   [
+    0.0024,
+    0.0117,
+    0.0021,
+    0.0012,
+    0.0029,
+    0.0054
+   ]
+  ]
+ },
+ "head_scores_setup": {
+  "previous_token": "32 validation windows of 128 tokens",
+  "induction": "64 sequences of 40 random tokens, repeated twice",
+  "duplicate_token": "64 sequences of 40 random tokens, repeated twice"
+ },
+ "behaviours": [
+  {
+   "id": "speaker_colon",
+   "title": "Knowing where a name ends",
+   "summary": "Every speech opens with the speaker's name and a colon. Names are split into several tokens (HORTENSIO is H-OR-T-EN-S-IO), so to put the colon in the right place the model has to know the name is complete. The colon costs 1.36 nats on average, against 5.04 with every attention head switched off; switching off heads L0 H3, L0 H1, L0 H4, L0 H5, L0 H0, L3 H0 and 12 MLP neurons raises it to 3.71, while the same number of random components gives 1.97 \u00b1 0.21.",
+   "metric": {
+    "name": "loss on the ':' that closes a speaker's name",
+    "unit": "nats",
+    "clean": 1.3609,
+    "random": 5.0372,
+    "random_label": "all heads mean-ablated",
+    "lower_is_better": true,
+    "n_positions": 450
+   },
+   "examples": [
+    "BAPTISTA:\nWhy, tell me, is not this my Cambio?\n\nBIANCA:\nCambio is changed into Lucentio.\n\nLUCENTIO:\nLove wrought these miracles. Bianca's love\n",
+    "VINCENTIO:\nFear not, Baptista; we will content you, go to: but\nI will in, to be revenged for this villany.\n\nBAPTISTA:\nAnd I, to sound the depth of this knavery.\n\n",
+    "BAPTISTA:\nYou mistake, sir, you mistake, sir. Pray, what do\nyou think is his name?\n\nVINCENTIO:\nHis name! as if I knew not his name: I have brought\n",
+    "First Citizen:\nBefore we proceed any further, hear me speak.\n\nAll:\nSpeak, speak.\n\nFirst Citizen:\nYou are all resolved rather to die than to famish?"
+   ],
+   "example_checks": [
+    {
+     "text": "BAPTISTA:\nWhy, tell me, is not this my Cambio?\n\nBIANCA:\nCambio is changed into Lucentio.\n\nLUCENTIO:\nLove wrought these miracles. Bianca's love\n",
+     "slots": 3,
+     "clean_loss": 0.0012,
+     "ablated_loss": 3.3556,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 2,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nFear not, Baptista; we will content you, go to: but\nI will in, to be revenged for this villany.\n\nBAPTISTA:\nAnd I, to sound the depth of this knavery.\n\n",
+     "slots": 2,
+     "clean_loss": 0.0184,
+     "ablated_loss": 3.1873,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.5,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "BAPTISTA:\nYou mistake, sir, you mistake, sir. Pray, what do\nyou think is his name?\n\nVINCENTIO:\nHis name! as if I knew not his name: I have brought\n",
+     "slots": 2,
+     "clean_loss": 0.1653,
+     "ablated_loss": 3.1155,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.0,
+     "flipped": 2,
+     "changes": true
+    },
+    {
+     "text": "First Citizen:\nBefore we proceed any further, hear me speak.\n\nAll:\nSpeak, speak.\n\nFirst Citizen:\nYou are all resolved rather to die than to famish?",
+     "slots": 3,
+     "clean_loss": 0.0246,
+     "ablated_loss": 2.8447,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 2,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nCarry me to the gaol!\n\nGREMIO:\nStay, officer: he shall not go to prison.\n\nBAPTISTA:\nTalk not, Signior Gremio: I say he shall go to prison.\n",
+     "slots": 3,
+     "clean_loss": 0.0123,
+     "ablated_loss": 2.2664,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "HORTENSIO:\nSay as he says, or we shall never go.\n\nKATHARINA:\nForward, I pray, since we have come so far,\nAnd be it moon, or sun, or what you please:\n",
+     "slots": 2,
+     "clean_loss": 0.0004,
+     "ablated_loss": 1.6835,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.5,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "GREMIO:\nThey're busy within; you were best knock louder.\n\nPedant:\nWhat's he that knocks as he would beat down the gate?\n\nVINCENTIO:\nIs Signior Lucentio within, sir?\n",
+     "slots": 3,
+     "clean_loss": 0.2098,
+     "ablated_loss": 1.808,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 2,
+     "changes": true
+    },
+    {
+     "text": "TRANIO:\nHow now! what's the matter?\n\nBAPTISTA:\nWhat, is the man lunatic?\n\nTRANIO:\nSir, you seem a sober ancient gentleman by your\n",
+     "slots": 3,
+     "clean_loss": 0.0007,
+     "ablated_loss": 1.5891,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 2,
+     "changes": true
+    },
+    {
+     "text": "HORTENSIO:\nPetruchio, go thy ways; the field is won.\n\nPETRUCHIO:\nWell, forward, forward! thus the bowl should run,\nAnd not unluckily against the bias.\n",
+     "slots": 2,
+     "clean_loss": 0.0008,
+     "ablated_loss": 1.5662,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.5,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "Pedant:\nThou liest: his father is come from Padua and here\nlooking out at the window.\n\nVINCENTIO:\nArt thou his father?\n\nPedant:\nAy, sir; so his mother says, if I may believe her.\n\n",
+     "slots": 3,
+     "clean_loss": 0.2761,
+     "ablated_loss": 1.4943,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.0,
+     "flipped": 3,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nBut is it true? or else is it your pleasure,\nLike pleasant travellers, to break a jest\nUpon the company you overtake?\n\nHORTENSIO:\n",
+     "slots": 2,
+     "clean_loss": 0.0183,
+     "ablated_loss": 1.1719,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.5,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "HORTENSIO:\nSay as he says, or we shall never go.\n\nKATHARINA:\nForward, I pray.\n\nHORTENSIO:\nPetruchio, go thy ways.\n\nKATHARINA:\nI will.",
+     "slots": 4,
+     "clean_loss": 0.0003,
+     "ablated_loss": 0.9422,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.75,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "MENENIUS:\nWhat work's, my countrymen, in hand?\n\nCOMINIUS:\nYou have made good work.\n\nMENENIUS:\nWhat news?",
+     "slots": 3,
+     "clean_loss": 0.0038,
+     "ablated_loss": 0.8111,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nFair sir, and you my merry mistress,\nThat with your strange encounter much amazed me,\nMy name is call'd Vincentio; my dwelling Pisa;\n",
+     "slots": 1,
+     "clean_loss": 0.0365,
+     "ablated_loss": 1.2005,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "VINCENTIO:\nWhat, you notorious villain, didst thou never see\nthy master's father, Vincentio?\n\nBIONDELLO:\nWhat, my old worshipful old master? yes, marry, sir:\n",
+     "slots": 2,
+     "clean_loss": 0.0183,
+     "ablated_loss": 0.891,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "VINCENTIO:\nThus strangers may be hailed and abused: O\nmonstrous villain!\n\nBIONDELLO:\nO! we are spoiled and--yonder he is: deny him,\n",
+     "slots": 2,
+     "clean_loss": 0.0183,
+     "ablated_loss": 0.8126,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "PETRUCHIO:\nWhy, then let's home again. Come, sirrah, let's away.\n\nKATHARINA:\nNay, I will give thee a kiss: now pray thee, love, stay.\n\nPETRUCHIO:\nIs not this well? Come, my sweet Kate:\n",
+     "slots": 3,
+     "clean_loss": 0.0064,
+     "ablated_loss": 0.7825,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "KATHARINA:\nYoung budding virgin, fair and fresh and sweet,\nWhither away, or where is thy abode?\nHappy the parents of so fair a child;\n",
+     "slots": 1,
+     "clean_loss": 0.0003,
+     "ablated_loss": 0.7371,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "ROMEO:\nShe speaks.\n\nJULIET:\nAy me!\n\nROMEO:\nO, speak again, bright angel!\n\nJULIET:\nO Romeo, Romeo!",
+     "slots": 4,
+     "clean_loss": 0.0018,
+     "ablated_loss": 0.3293,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "BIONDELLO:\nSoftly and swiftly, sir; for the priest is ready.\n\nLUCENTIO:\nI fly, Biondello: but they may chance to need thee\nat home; therefore leave us.\n\n",
+     "slots": 2,
+     "clean_loss": 0.0002,
+     "ablated_loss": 0.0726,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    }
+   ],
+   "ablations": [
+    {
+     "label": "L0 H0",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.657
+    },
+    {
+     "label": "L0 H1",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.6694
+    },
+    {
+     "label": "L0 H2",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5059
+    },
+    {
+     "label": "L0 H3",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.6754
+    },
+    {
+     "label": "L0 H4",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.6598
+    },
+    {
+     "label": "L0 H5",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.659
+    },
+    {
+     "label": "L1 H0",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5412
+    },
+    {
+     "label": "L1 H1",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5446
+    },
+    {
+     "label": "L1 H2",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.596
+    },
+    {
+     "label": "L1 H3",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.4418
+    },
+    {
+     "label": "L1 H4",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3819
+    },
+    {
+     "label": "L1 H5",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5287
+    },
+    {
+     "label": "L2 H0",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3934
+    },
+    {
+     "label": "L2 H1",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.351
+    },
+    {
+     "label": "L2 H2",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3979
+    },
+    {
+     "label": "L2 H3",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5424
+    },
+    {
+     "label": "L2 H4",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3595
+    },
+    {
+     "label": "L2 H5",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.4796
+    },
+    {
+     "label": "L3 H0",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.6104
+    },
+    {
+     "label": "L3 H1",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3614
+    },
+    {
+     "label": "L3 H2",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.5387
+    },
+    {
+     "label": "L3 H3",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3727
+    },
+    {
+     "label": "L3 H4",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3841
+    },
+    {
+     "label": "L3 H5",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.3606
+    },
+    {
+     "label": "L0 N555",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       555
+      ]
+     ],
+     "metric": 1.7031,
+     "estimate": 1.6713
+    },
+    {
+     "label": "L3 N545",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       545
+      ]
+     ],
+     "metric": 1.703,
+     "estimate": 1.6399
+    },
+    {
+     "label": "L3 N37",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       37
+      ]
+     ],
+     "metric": 1.6427,
+     "estimate": 1.6379
+    },
+    {
+     "label": "L0 N631",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       631
+      ]
+     ],
+     "metric": 1.5659,
+     "estimate": 1.5286
+    },
+    {
+     "label": "L2 N638",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       638
+      ]
+     ],
+     "metric": 1.5139,
+     "estimate": 1.5157
+    },
+    {
+     "label": "L3 N105",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       105
+      ]
+     ],
+     "metric": 1.4646,
+     "estimate": 1.4507
+    },
+    {
+     "label": "L0 N72",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       72
+      ]
+     ],
+     "metric": 1.4643,
+     "estimate": 1.4449
+    },
+    {
+     "label": "L0 N735",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       735
+      ]
+     ],
+     "metric": 1.4608,
+     "estimate": 1.4552
+    },
+    {
+     "label": "L3 N464",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       464
+      ]
+     ],
+     "metric": 1.4502,
+     "estimate": 1.4516
+    },
+    {
+     "label": "L2 N518",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       518
+      ]
+     ],
+     "metric": 1.4411,
+     "estimate": 1.4408
+    },
+    {
+     "label": "L1 N551",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       551
+      ]
+     ],
+     "metric": 1.4364,
+     "estimate": 1.4383
+    },
+    {
+     "label": "L0 N227",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       227
+      ]
+     ],
+     "metric": 1.4351,
+     "estimate": 1.4253
+    },
+    {
+     "label": "L2 N346",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       346
+      ]
+     ],
+     "metric": 1.4334,
+     "estimate": 1.4356
+    },
+    {
+     "label": "L2 N651",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       651
+      ]
+     ],
+     "metric": 1.43,
+     "estimate": 1.4265
+    },
+    {
+     "label": "L0 N543",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       543
+      ]
+     ],
+     "metric": 1.4229,
+     "estimate": 1.4205
+    },
+    {
+     "label": "L1 N276",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       276
+      ]
+     ],
+     "metric": 1.4206,
+     "estimate": 1.4215
+    },
+    {
+     "label": "L2 N250",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       250
+      ]
+     ],
+     "metric": 1.4186,
+     "estimate": 1.4181
+    },
+    {
+     "label": "L2 N110",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       110
+      ]
+     ],
+     "metric": 1.4158,
+     "estimate": 1.4159
+    },
+    {
+     "label": "L0 N409",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       409
+      ]
+     ],
+     "metric": 1.4148,
+     "estimate": 1.402
+    },
+    {
+     "label": "L2 N675",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       675
+      ]
+     ],
+     "metric": 1.4148,
+     "estimate": 1.4182
+    },
+    {
+     "label": "L0 N624",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       624
+      ]
+     ],
+     "metric": 1.414,
+     "estimate": 1.413
+    },
+    {
+     "label": "L0 N231",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       231
+      ]
+     ],
+     "metric": 1.4138,
+     "estimate": 1.4061
+    },
+    {
+     "label": "L0 N190",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       190
+      ]
+     ],
+     "metric": 1.4128,
+     "estimate": 1.4152
+    },
+    {
+     "label": "L3 N249",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       249
+      ]
+     ],
+     "metric": 1.4124,
+     "estimate": 1.4108
+    },
+    {
+     "label": "L0 N74",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       74
+      ]
+     ],
+     "metric": 1.4115,
+     "estimate": 1.3969
+    },
+    {
+     "label": "L3 N714",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       714
+      ]
+     ],
+     "metric": 1.4112,
+     "estimate": 1.4107
+    },
+    {
+     "label": "L0 N387",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       387
+      ]
+     ],
+     "metric": 1.411,
+     "estimate": 1.4041
+    },
+    {
+     "label": "L2 N571",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       571
+      ]
+     ],
+     "metric": 1.41,
+     "estimate": 1.4101
+    },
+    {
+     "label": "L1 N344",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       344
+      ]
+     ],
+     "metric": 1.409,
+     "estimate": 1.4097
+    },
+    {
+     "label": "L0 N660",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       660
+      ]
+     ],
+     "metric": 1.409,
+     "estimate": 1.4053
+    },
+    {
+     "label": "L2 N212",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       212
+      ]
+     ],
+     "metric": 1.4079,
+     "estimate": 1.4063
+    },
+    {
+     "label": "L0 N281",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       281
+      ]
+     ],
+     "metric": 1.4078,
+     "estimate": 1.4056
+    },
+    {
+     "label": "L0 N443",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       443
+      ]
+     ],
+     "metric": 1.4062,
+     "estimate": 1.4088
+    },
+    {
+     "label": "L2 N552",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       552
+      ]
+     ],
+     "metric": 1.4021,
+     "estimate": 1.4027
+    },
+    {
+     "label": "L0 N314",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       314
+      ]
+     ],
+     "metric": 1.402,
+     "estimate": 1.4055
+    },
+    {
+     "label": "L2 N66",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       66
+      ]
+     ],
+     "metric": 1.402,
+     "estimate": 1.4012
+    },
+    {
+     "label": "L0 N235",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       235
+      ]
+     ],
+     "metric": 1.401,
+     "estimate": 1.3935
+    },
+    {
+     "label": "L0 N348",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       348
+      ]
+     ],
+     "metric": 1.4006,
+     "estimate": 1.4009
+    },
+    {
+     "label": "L0 N560",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       560
+      ]
+     ],
+     "metric": 1.3997,
+     "estimate": 1.3993
+    },
+    {
+     "label": "L2 N466",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       466
+      ]
+     ],
+     "metric": 1.3964,
+     "estimate": 1.3947
+    },
+    {
+     "label": "L1 N686",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       686
+      ]
+     ],
+     "metric": 1.3961,
+     "estimate": 1.3981
+    },
+    {
+     "label": "L2 N255",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       255
+      ]
+     ],
+     "metric": 1.3953,
+     "estimate": 1.3987
+    },
+    {
+     "label": "L0 N300",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       300
+      ]
+     ],
+     "metric": 1.3952,
+     "estimate": 1.3938
+    },
+    {
+     "label": "L0 N138",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       138
+      ]
+     ],
+     "metric": 1.3951,
+     "estimate": 1.3976
+    },
+    {
+     "label": "L2 N302",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       302
+      ]
+     ],
+     "metric": 1.394,
+     "estimate": 1.3993
+    },
+    {
+     "label": "L1 N80",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       80
+      ]
+     ],
+     "metric": 1.3938,
+     "estimate": 1.3984
+    },
+    {
+     "label": "L0 N478",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       478
+      ]
+     ],
+     "metric": 1.3933,
+     "estimate": 1.3941
+    },
+    {
+     "label": "L3 N459",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       459
+      ]
+     ],
+     "metric": 1.3926,
+     "estimate": 1.393
+    },
+    {
+     "label": "circuit heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       3,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 2.4026
+    },
+    {
+     "label": "circuit neurons",
+     "kind": "group",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       555
+      ],
+      [
+       3,
+       545
+      ],
+      [
+       3,
+       37
+      ],
+      [
+       0,
+       631
+      ],
+      [
+       2,
+       638
+      ],
+      [
+       3,
+       105
+      ],
+      [
+       0,
+       72
+      ],
+      [
+       0,
+       735
+      ],
+      [
+       3,
+       464
+      ],
+      [
+       2,
+       518
+      ],
+      [
+       1,
+       551
+      ],
+      [
+       0,
+       227
+      ]
+     ],
+     "metric": 3.3414
+    },
+    {
+     "label": "all heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 5.0372
+    }
+   ],
+   "mlp_layers": [
+    {
+     "layer": 0,
+     "top": [
+      {
+       "label": "L0 N555",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         555
+        ]
+       ],
+       "metric": 1.7031,
+       "estimate": 1.6713
+      },
+      {
+       "label": "L0 N631",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         631
+        ]
+       ],
+       "metric": 1.5659,
+       "estimate": 1.5286
+      },
+      {
+       "label": "L0 N72",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         72
+        ]
+       ],
+       "metric": 1.4643,
+       "estimate": 1.4449
+      },
+      {
+       "label": "L0 N735",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         735
+        ]
+       ],
+       "metric": 1.4608,
+       "estimate": 1.4552
+      },
+      {
+       "label": "L0 N227",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         227
+        ]
+       ],
+       "metric": 1.4351,
+       "estimate": 1.4253
+      }
+     ],
+     "all_neurons_metric": 6.0776
+    },
+    {
+     "layer": 1,
+     "top": [
+      {
+       "label": "L1 N551",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         551
+        ]
+       ],
+       "metric": 1.4364,
+       "estimate": 1.4383
+      },
+      {
+       "label": "L1 N276",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         276
+        ]
+       ],
+       "metric": 1.4206,
+       "estimate": 1.4215
+      },
+      {
+       "label": "L1 N344",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         344
+        ]
+       ],
+       "metric": 1.409,
+       "estimate": 1.4097
+      },
+      {
+       "label": "L1 N686",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         686
+        ]
+       ],
+       "metric": 1.3961,
+       "estimate": 1.3981
+      },
+      {
+       "label": "L1 N80",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         80
+        ]
+       ],
+       "metric": 1.3938,
+       "estimate": 1.3984
+      }
+     ],
+     "all_neurons_metric": 0.7594
+    },
+    {
+     "layer": 2,
+     "top": [
+      {
+       "label": "L2 N638",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         638
+        ]
+       ],
+       "metric": 1.5139,
+       "estimate": 1.5157
+      },
+      {
+       "label": "L2 N518",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         518
+        ]
+       ],
+       "metric": 1.4411,
+       "estimate": 1.4408
+      },
+      {
+       "label": "L2 N346",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         346
+        ]
+       ],
+       "metric": 1.4334,
+       "estimate": 1.4356
+      },
+      {
+       "label": "L2 N651",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         651
+        ]
+       ],
+       "metric": 1.43,
+       "estimate": 1.4265
+      },
+      {
+       "label": "L2 N250",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         250
+        ]
+       ],
+       "metric": 1.4186,
+       "estimate": 1.4181
+      }
+     ],
+     "all_neurons_metric": 1.0252
+    },
+    {
+     "layer": 3,
+     "top": [
+      {
+       "label": "L3 N545",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         545
+        ]
+       ],
+       "metric": 1.703,
+       "estimate": 1.6399
+      },
+      {
+       "label": "L3 N37",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         37
+        ]
+       ],
+       "metric": 1.6427,
+       "estimate": 1.6379
+      },
+      {
+       "label": "L3 N105",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         105
+        ]
+       ],
+       "metric": 1.4646,
+       "estimate": 1.4507
+      },
+      {
+       "label": "L3 N464",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         464
+        ]
+       ],
+       "metric": 1.4502,
+       "estimate": 1.4516
+      },
+      {
+       "label": "L3 N249",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         249
+        ]
+       ],
+       "metric": 1.4124,
+       "estimate": 1.4108
+      }
+     ],
+     "all_neurons_metric": 0.8153
+    }
+   ],
+   "circuit": {
+    "heads": [
+     [
+      0,
+      3
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      5
+     ],
+     [
+      0,
+      0
+     ],
+     [
+      3,
+      0
+     ]
+    ],
+    "neurons": [
+     [
+      0,
+      555
+     ],
+     [
+      3,
+      545
+     ],
+     [
+      3,
+      37
+     ],
+     [
+      0,
+      631
+     ],
+     [
+      2,
+      638
+     ],
+     [
+      3,
+      105
+     ],
+     [
+      0,
+      72
+     ],
+     [
+      0,
+      735
+     ],
+     [
+      3,
+      464
+     ],
+     [
+      2,
+      518
+     ],
+     [
+      1,
+      551
+     ],
+     [
+      0,
+      227
+     ]
+    ],
+    "metric": 3.7123,
+    "random_baseline": {
+     "metric_mean": 1.9698,
+     "metric_std": 0.2117,
+     "n": 30,
+     "excludes_circuit": true
+    },
+    "fraction_explained": 0.6396,
+    "all_heads_metric": 5.0372,
+    "attention": [
+     {
+      "head": [
+       0,
+       3
+      ],
+      "newline_before_name": 0.0092,
+      "earlier_name_tokens": 0.453,
+      "same_token": 0.0817,
+      "elsewhere": 0.4562,
+      "n": 450
+     },
+     {
+      "head": [
+       0,
+       1
+      ],
+      "newline_before_name": 0.0399,
+      "earlier_name_tokens": 0.3646,
+      "same_token": 0.0757,
+      "elsewhere": 0.5198,
+      "n": 450
+     },
+     {
+      "head": [
+       0,
+       4
+      ],
+      "newline_before_name": 0.0247,
+      "earlier_name_tokens": 0.5788,
+      "same_token": 0.0681,
+      "elsewhere": 0.3284,
+      "n": 450
+     },
+     {
+      "head": [
+       0,
+       5
+      ],
+      "newline_before_name": 0.0492,
+      "earlier_name_tokens": 0.325,
+      "same_token": 0.0359,
+      "elsewhere": 0.59,
+      "n": 450
+     },
+     {
+      "head": [
+       0,
+       0
+      ],
+      "newline_before_name": 0.0154,
+      "earlier_name_tokens": 0.1621,
+      "same_token": 0.059,
+      "elsewhere": 0.7635,
+      "n": 450
+     },
+     {
+      "head": [
+       3,
+       0
+      ],
+      "newline_before_name": 0.0239,
+      "earlier_name_tokens": 0.2696,
+      "same_token": 0.0405,
+      "elsewhere": 0.666,
+      "n": 450
+     }
+    ]
+   }
+  },
+  {
+   "id": "line_end",
+   "title": "Ending a line of verse",
+   "summary": "Speeches are set in short lines, so the model has to judge when a line is done. The newline at the end of a speech line costs 0.84 nats, against 2.18 with every attention head switched off; switching off heads L0 H2, L0 H0 and 11 MLP neurons raises it to 2.00, while the same number of random components gives 0.92 \u00b1 0.05.",
+   "metric": {
+    "name": "loss on the newline that ends a line of a speech",
+    "unit": "nats",
+    "clean": 0.8399,
+    "random": 2.1833,
+    "random_label": "all heads mean-ablated",
+    "lower_is_better": true,
+    "n_positions": 1208
+   },
+   "examples": [
+    "BAPTISTA:\nYou mistake, sir, you mistake, sir. Pray, what do\nyou think is his name?\n\nVINCENTIO:\nHis name! as if I knew not his name: I have brought\n",
+    "TRANIO:\nHow now! what's the matter?\n\nBAPTISTA:\nWhat, is the man lunatic?\n\nTRANIO:\nSir, you seem a sober ancient gentleman by your\n",
+    "VINCENTIO:\nBut is it true? or else is it your pleasure,\nLike pleasant travellers, to break a jest\nUpon the company you overtake?\n\nHORTENSIO:\n",
+    "VINCENTIO:\nThus strangers may be hailed and abused: O\nmonstrous villain!\n\nBIONDELLO:\nO! we are spoiled and--yonder he is: deny him,\n"
+   ],
+   "example_checks": [
+    {
+     "text": "BAPTISTA:\nYou mistake, sir, you mistake, sir. Pray, what do\nyou think is his name?\n\nVINCENTIO:\nHis name! as if I knew not his name: I have brought\n",
+     "slots": 3,
+     "clean_loss": 1.3735,
+     "ablated_loss": 3.5699,
+     "clean_top1_acc": 0.6667,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "TRANIO:\nHow now! what's the matter?\n\nBAPTISTA:\nWhat, is the man lunatic?\n\nTRANIO:\nSir, you seem a sober ancient gentleman by your\n",
+     "slots": 3,
+     "clean_loss": 0.5576,
+     "ablated_loss": 1.786,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nBut is it true? or else is it your pleasure,\nLike pleasant travellers, to break a jest\nUpon the company you overtake?\n\nHORTENSIO:\n",
+     "slots": 3,
+     "clean_loss": 0.7838,
+     "ablated_loss": 1.7808,
+     "clean_top1_acc": 0.6667,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nThus strangers may be hailed and abused: O\nmonstrous villain!\n\nBIONDELLO:\nO! we are spoiled and--yonder he is: deny him,\n",
+     "slots": 3,
+     "clean_loss": 1.97,
+     "ablated_loss": 2.7127,
+     "clean_top1_acc": 0.6667,
+     "ablated_top1_acc": 0.3333,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nFear not, Baptista; we will content you, go to: but\nI will in, to be revenged for this villany.\n\nBAPTISTA:\nAnd I, to sound the depth of this knavery.\n\n",
+     "slots": 3,
+     "clean_loss": 0.4884,
+     "ablated_loss": 1.0754,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "BIONDELLO:\nSoftly and swiftly, sir; for the priest is ready.\n\nLUCENTIO:\nI fly, Biondello: but they may chance to need thee\nat home; therefore leave us.\n\n",
+     "slots": 3,
+     "clean_loss": 0.3643,
+     "ablated_loss": 0.8669,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "VINCENTIO:\nWhat, you notorious villain, didst thou never see\nthy master's father, Vincentio?\n\nBIONDELLO:\nWhat, my old worshipful old master? yes, marry, sir:\n",
+     "slots": 2,
+     "clean_loss": 0.6705,
+     "ablated_loss": 1.3222,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "Pedant:\nThou liest: his father is come from Padua and here\nlooking out at the window.\n\nVINCENTIO:\nArt thou his father?\n\nPedant:\nAy, sir; so his mother says, if I may believe her.\n\n",
+     "slots": 4,
+     "clean_loss": 0.7623,
+     "ablated_loss": 1.4138,
+     "clean_top1_acc": 0.75,
+     "ablated_top1_acc": 0.75,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "BAPTISTA:\nWhy, tell me, is not this my Cambio?\n\nBIANCA:\nCambio is changed into Lucentio.\n\nLUCENTIO:\nLove wrought these miracles. Bianca's love\n",
+     "slots": 3,
+     "clean_loss": 0.7693,
+     "ablated_loss": 1.3105,
+     "clean_top1_acc": 0.6667,
+     "ablated_top1_acc": 0.6667,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "HORTENSIO:\nPetruchio, go thy ways; the field is won.\n\nPETRUCHIO:\nWell, forward, forward! thus the bowl should run,\nAnd not unluckily against the bias.\n",
+     "slots": 3,
+     "clean_loss": 0.0211,
+     "ablated_loss": 0.4284,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "GREMIO:\nThey're busy within; you were best knock louder.\n\nPedant:\nWhat's he that knocks as he would beat down the gate?\n\nVINCENTIO:\nIs Signior Lucentio within, sir?\n",
+     "slots": 3,
+     "clean_loss": 0.046,
+     "ablated_loss": 0.4326,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "VINCENTIO:\nFair sir, and you my merry mistress,\nThat with your strange encounter much amazed me,\nMy name is call'd Vincentio; my dwelling Pisa;\n",
+     "slots": 3,
+     "clean_loss": 0.0672,
+     "ablated_loss": 0.3114,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "KATHARINA:\nYoung budding virgin, fair and fresh and sweet,\nWhither away, or where is thy abode?\nHappy the parents of so fair a child;\n",
+     "slots": 3,
+     "clean_loss": 0.0039,
+     "ablated_loss": 0.2184,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "ROMEO:\nBut, soft! what light through yonder window breaks?\nIt is the east, and Juliet is the sun.\nArise, fair sun, and kill the envious moon,\nWho is already sick and pale with grief,\n",
+     "slots": 4,
+     "clean_loss": 0.0023,
+     "ablated_loss": 0.2061,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "KING RICHARD III:\nNow is the winter of our discontent\nMade glorious summer by this sun of York;\nAnd all the clouds that lour'd upon our house\nIn the deep bosom of the ocean buried.\n",
+     "slots": 4,
+     "clean_loss": 1.1738,
+     "ablated_loss": 1.3459,
+     "clean_top1_acc": 0.5,
+     "ablated_top1_acc": 0.5,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "HORTENSIO:\nSay as he says, or we shall never go.\n\nKATHARINA:\nForward, I pray, since we have come so far,\nAnd be it moon, or sun, or what you please:\n",
+     "slots": 2,
+     "clean_loss": 0.0035,
+     "ablated_loss": 0.1614,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "VINCENTIO:\nCarry me to the gaol!\n\nGREMIO:\nStay, officer: he shall not go to prison.\n\nBAPTISTA:\nTalk not, Signior Gremio: I say he shall go to prison.\n",
+     "slots": 3,
+     "clean_loss": 0.2227,
+     "ablated_loss": 0.3286,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "PETRUCHIO:\nWhy, then let's home again. Come, sirrah, let's away.\n\nKATHARINA:\nNay, I will give thee a kiss: now pray thee, love, stay.\n\nPETRUCHIO:\nIs not this well? Come, my sweet Kate:\n",
+     "slots": 2,
+     "clean_loss": 0.0079,
+     "ablated_loss": 0.0527,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    }
+   ],
+   "ablations": [
+    {
+     "label": "L0 H0",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.9507
+    },
+    {
+     "label": "L0 H1",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.9395
+    },
+    {
+     "label": "L0 H2",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.9634
+    },
+    {
+     "label": "L0 H3",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8528
+    },
+    {
+     "label": "L0 H4",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.9035
+    },
+    {
+     "label": "L0 H5",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8874
+    },
+    {
+     "label": "L1 H0",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.9093
+    },
+    {
+     "label": "L1 H1",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8704
+    },
+    {
+     "label": "L1 H2",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8824
+    },
+    {
+     "label": "L1 H3",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.909
+    },
+    {
+     "label": "L1 H4",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8986
+    },
+    {
+     "label": "L1 H5",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8991
+    },
+    {
+     "label": "L2 H0",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8595
+    },
+    {
+     "label": "L2 H1",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.866
+    },
+    {
+     "label": "L2 H2",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8959
+    },
+    {
+     "label": "L2 H3",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8859
+    },
+    {
+     "label": "L2 H4",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8885
+    },
+    {
+     "label": "L2 H5",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8538
+    },
+    {
+     "label": "L3 H0",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8321
+    },
+    {
+     "label": "L3 H1",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8503
+    },
+    {
+     "label": "L3 H2",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8208
+    },
+    {
+     "label": "L3 H3",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8579
+    },
+    {
+     "label": "L3 H4",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8589
+    },
+    {
+     "label": "L3 H5",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 0.8464
+    },
+    {
+     "label": "L2 N235",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       235
+      ]
+     ],
+     "metric": 1.0419,
+     "estimate": 0.9961
+    },
+    {
+     "label": "L0 N549",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       549
+      ]
+     ],
+     "metric": 0.9539,
+     "estimate": 0.9262
+    },
+    {
+     "label": "L0 N235",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       235
+      ]
+     ],
+     "metric": 0.9167,
+     "estimate": 0.8998
+    },
+    {
+     "label": "L0 N252",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       252
+      ]
+     ],
+     "metric": 0.9106,
+     "estimate": 0.8691
+    },
+    {
+     "label": "L0 N736",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       736
+      ]
+     ],
+     "metric": 0.897,
+     "estimate": 0.886
+    },
+    {
+     "label": "L0 N227",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       227
+      ]
+     ],
+     "metric": 0.8949,
+     "estimate": 0.8801
+    },
+    {
+     "label": "L0 N304",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       304
+      ]
+     ],
+     "metric": 0.886,
+     "estimate": 0.8819
+    },
+    {
+     "label": "L3 N542",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       542
+      ]
+     ],
+     "metric": 0.886,
+     "estimate": 0.8815
+    },
+    {
+     "label": "L0 N72",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       72
+      ]
+     ],
+     "metric": 0.8854,
+     "estimate": 0.8548
+    },
+    {
+     "label": "L0 N645",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       645
+      ]
+     ],
+     "metric": 0.8812,
+     "estimate": 0.8727
+    },
+    {
+     "label": "L1 N519",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       519
+      ]
+     ],
+     "metric": 0.8746,
+     "estimate": 0.8596
+    },
+    {
+     "label": "L1 N509",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       509
+      ]
+     ],
+     "metric": 0.8655,
+     "estimate": 0.8671
+    },
+    {
+     "label": "L3 N544",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       544
+      ]
+     ],
+     "metric": 0.8648,
+     "estimate": 0.8598
+    },
+    {
+     "label": "L0 N443",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       443
+      ]
+     ],
+     "metric": 0.8638,
+     "estimate": 0.8602
+    },
+    {
+     "label": "L0 N735",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       735
+      ]
+     ],
+     "metric": 0.861,
+     "estimate": 0.8605
+    },
+    {
+     "label": "L3 N737",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       737
+      ]
+     ],
+     "metric": 0.8586,
+     "estimate": 0.8506
+    },
+    {
+     "label": "L0 N183",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       183
+      ]
+     ],
+     "metric": 0.8546,
+     "estimate": 0.8527
+    },
+    {
+     "label": "L0 N555",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       555
+      ]
+     ],
+     "metric": 0.8541,
+     "estimate": 0.8525
+    },
+    {
+     "label": "L2 N90",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       90
+      ]
+     ],
+     "metric": 0.854,
+     "estimate": 0.8527
+    },
+    {
+     "label": "L0 N327",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       327
+      ]
+     ],
+     "metric": 0.8528,
+     "estimate": 0.8482
+    },
+    {
+     "label": "L2 N392",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       392
+      ]
+     ],
+     "metric": 0.8526,
+     "estimate": 0.8484
+    },
+    {
+     "label": "L3 N709",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       709
+      ]
+     ],
+     "metric": 0.8515,
+     "estimate": 0.8514
+    },
+    {
+     "label": "L3 N594",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       594
+      ]
+     ],
+     "metric": 0.8505,
+     "estimate": 0.849
+    },
+    {
+     "label": "L0 N90",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       90
+      ]
+     ],
+     "metric": 0.8497,
+     "estimate": 0.8491
+    },
+    {
+     "label": "L3 N50",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       50
+      ]
+     ],
+     "metric": 0.8497,
+     "estimate": 0.8481
+    },
+    {
+     "label": "L2 N289",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       289
+      ]
+     ],
+     "metric": 0.8496,
+     "estimate": 0.8461
+    },
+    {
+     "label": "L2 N645",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       645
+      ]
+     ],
+     "metric": 0.8494,
+     "estimate": 0.8482
+    },
+    {
+     "label": "L1 N527",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       527
+      ]
+     ],
+     "metric": 0.849,
+     "estimate": 0.8492
+    },
+    {
+     "label": "L0 N676",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       676
+      ]
+     ],
+     "metric": 0.8487,
+     "estimate": 0.8496
+    },
+    {
+     "label": "L1 N657",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       657
+      ]
+     ],
+     "metric": 0.8484,
+     "estimate": 0.8474
+    },
+    {
+     "label": "L1 N319",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       319
+      ]
+     ],
+     "metric": 0.8483,
+     "estimate": 0.8456
+    },
+    {
+     "label": "L1 N614",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       614
+      ]
+     ],
+     "metric": 0.8481,
+     "estimate": 0.8482
+    },
+    {
+     "label": "L3 N124",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       124
+      ]
+     ],
+     "metric": 0.8476,
+     "estimate": 0.8471
+    },
+    {
+     "label": "L0 N544",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       544
+      ]
+     ],
+     "metric": 0.8474,
+     "estimate": 0.8469
+    },
+    {
+     "label": "L3 N513",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       513
+      ]
+     ],
+     "metric": 0.8472,
+     "estimate": 0.847
+    },
+    {
+     "label": "L3 N476",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       476
+      ]
+     ],
+     "metric": 0.8472,
+     "estimate": 0.8471
+    },
+    {
+     "label": "L2 N447",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       447
+      ]
+     ],
+     "metric": 0.8471,
+     "estimate": 0.8469
+    },
+    {
+     "label": "L0 N493",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       493
+      ]
+     ],
+     "metric": 0.847,
+     "estimate": 0.8464
+    },
+    {
+     "label": "L1 N32",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       32
+      ]
+     ],
+     "metric": 0.8469,
+     "estimate": 0.8458
+    },
+    {
+     "label": "L1 N515",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       515
+      ]
+     ],
+     "metric": 0.8467,
+     "estimate": 0.8465
+    },
+    {
+     "label": "L0 N146",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       146
+      ]
+     ],
+     "metric": 0.8466,
+     "estimate": 0.8463
+    },
+    {
+     "label": "L3 N494",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       494
+      ]
+     ],
+     "metric": 0.8465,
+     "estimate": 0.8465
+    },
+    {
+     "label": "L3 N603",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       603
+      ]
+     ],
+     "metric": 0.8464,
+     "estimate": 0.8458
+    },
+    {
+     "label": "L3 N545",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       545
+      ]
+     ],
+     "metric": 0.8462,
+     "estimate": 0.8462
+    },
+    {
+     "label": "L0 N475",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       475
+      ]
+     ],
+     "metric": 0.8459,
+     "estimate": 0.8458
+    },
+    {
+     "label": "L1 N733",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       733
+      ]
+     ],
+     "metric": 0.8458,
+     "estimate": 0.8458
+    },
+    {
+     "label": "L0 N362",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       362
+      ]
+     ],
+     "metric": 0.8456,
+     "estimate": 0.8456
+    },
+    {
+     "label": "L2 N313",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       313
+      ]
+     ],
+     "metric": 0.8444,
+     "estimate": 0.8462
+    },
+    {
+     "label": "circuit heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 1.1078
+    },
+    {
+     "label": "circuit neurons",
+     "kind": "group",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       235
+      ],
+      [
+       0,
+       549
+      ],
+      [
+       0,
+       235
+      ],
+      [
+       0,
+       252
+      ],
+      [
+       0,
+       736
+      ],
+      [
+       0,
+       227
+      ],
+      [
+       0,
+       304
+      ],
+      [
+       3,
+       542
+      ],
+      [
+       0,
+       72
+      ],
+      [
+       0,
+       645
+      ],
+      [
+       1,
+       519
+      ]
+     ],
+     "metric": 1.8477
+    },
+    {
+     "label": "all heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 2.1833
+    }
+   ],
+   "mlp_layers": [
+    {
+     "layer": 0,
+     "top": [
+      {
+       "label": "L0 N549",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         549
+        ]
+       ],
+       "metric": 0.9539,
+       "estimate": 0.9262
+      },
+      {
+       "label": "L0 N235",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         235
+        ]
+       ],
+       "metric": 0.9167,
+       "estimate": 0.8998
+      },
+      {
+       "label": "L0 N252",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         252
+        ]
+       ],
+       "metric": 0.9106,
+       "estimate": 0.8691
+      },
+      {
+       "label": "L0 N736",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         736
+        ]
+       ],
+       "metric": 0.897,
+       "estimate": 0.886
+      },
+      {
+       "label": "L0 N227",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         227
+        ]
+       ],
+       "metric": 0.8949,
+       "estimate": 0.8801
+      }
+     ],
+     "all_neurons_metric": 2.2143
+    },
+    {
+     "layer": 1,
+     "top": [
+      {
+       "label": "L1 N519",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         519
+        ]
+       ],
+       "metric": 0.8746,
+       "estimate": 0.8596
+      },
+      {
+       "label": "L1 N509",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         509
+        ]
+       ],
+       "metric": 0.8655,
+       "estimate": 0.8671
+      },
+      {
+       "label": "L1 N527",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         527
+        ]
+       ],
+       "metric": 0.849,
+       "estimate": 0.8492
+      },
+      {
+       "label": "L1 N657",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         657
+        ]
+       ],
+       "metric": 0.8484,
+       "estimate": 0.8474
+      },
+      {
+       "label": "L1 N319",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         319
+        ]
+       ],
+       "metric": 0.8483,
+       "estimate": 0.8456
+      }
+     ],
+     "all_neurons_metric": 0.6862
+    },
+    {
+     "layer": 2,
+     "top": [
+      {
+       "label": "L2 N235",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         235
+        ]
+       ],
+       "metric": 1.0419,
+       "estimate": 0.9961
+      },
+      {
+       "label": "L2 N90",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         90
+        ]
+       ],
+       "metric": 0.854,
+       "estimate": 0.8527
+      },
+      {
+       "label": "L2 N392",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         392
+        ]
+       ],
+       "metric": 0.8526,
+       "estimate": 0.8484
+      },
+      {
+       "label": "L2 N289",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         289
+        ]
+       ],
+       "metric": 0.8496,
+       "estimate": 0.8461
+      },
+      {
+       "label": "L2 N645",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         645
+        ]
+       ],
+       "metric": 0.8494,
+       "estimate": 0.8482
+      }
+     ],
+     "all_neurons_metric": 0.8593
+    },
+    {
+     "layer": 3,
+     "top": [
+      {
+       "label": "L3 N542",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         542
+        ]
+       ],
+       "metric": 0.886,
+       "estimate": 0.8815
+      },
+      {
+       "label": "L3 N544",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         544
+        ]
+       ],
+       "metric": 0.8648,
+       "estimate": 0.8598
+      },
+      {
+       "label": "L3 N737",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         737
+        ]
+       ],
+       "metric": 0.8586,
+       "estimate": 0.8506
+      },
+      {
+       "label": "L3 N709",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         709
+        ]
+       ],
+       "metric": 0.8515,
+       "estimate": 0.8514
+      },
+      {
+       "label": "L3 N594",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         594
+        ]
+       ],
+       "metric": 0.8505,
+       "estimate": 0.849
+      }
+     ],
+     "all_neurons_metric": 0.6464
+    }
+   ],
+   "circuit": {
+    "heads": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      0
+     ]
+    ],
+    "neurons": [
+     [
+      2,
+      235
+     ],
+     [
+      0,
+      549
+     ],
+     [
+      0,
+      235
+     ],
+     [
+      0,
+      252
+     ],
+     [
+      0,
+      736
+     ],
+     [
+      0,
+      227
+     ],
+     [
+      0,
+      304
+     ],
+     [
+      3,
+      542
+     ],
+     [
+      0,
+      72
+     ],
+     [
+      0,
+      645
+     ],
+     [
+      1,
+      519
+     ]
+    ],
+    "metric": 1.9955,
+    "random_baseline": {
+     "metric_mean": 0.918,
+     "metric_std": 0.0498,
+     "n": 30,
+     "excludes_circuit": true
+    },
+    "fraction_explained": 0.8602,
+    "all_heads_metric": 2.1833
+   }
+  }
+ ],
+ "candidates": [
+  {
+   "id": "induction",
+   "title": "Copying what came before",
+   "clean": 11.7955,
+   "reference": 11.3859,
+   "circuit_heads": [],
+   "circuit_neurons": [],
+   "circuit_metric": 11.7955,
+   "random_mean": 11.7955,
+   "random_std": 0.0,
+   "circuit_vs_random_z": 0.0,
+   "examples": 0,
+   "keep": false,
+   "reasons": [
+    "the model barely does it: clean 11.80 vs reference 11.39 nats",
+    "no component passes the selection threshold",
+    "no example prompt changes visibly when the circuit is off"
+   ]
+  },
+  {
+   "id": "speaker_colon",
+   "title": "Knowing where a name ends",
+   "clean": 1.3609,
+   "reference": 5.0372,
+   "circuit_heads": [
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     3,
+     0
+    ]
+   ],
+   "circuit_neurons": [
+    [
+     0,
+     555
+    ],
+    [
+     3,
+     545
+    ],
+    [
+     3,
+     37
+    ],
+    [
+     0,
+     631
+    ],
+    [
+     2,
+     638
+    ],
+    [
+     3,
+     105
+    ],
+    [
+     0,
+     72
+    ],
+    [
+     0,
+     735
+    ],
+    [
+     3,
+     464
+    ],
+    [
+     2,
+     518
+    ],
+    [
+     1,
+     551
+    ],
+    [
+     0,
+     227
+    ]
+   ],
+   "circuit_metric": 3.7123,
+   "random_mean": 1.9698,
+   "random_std": 0.2117,
+   "circuit_vs_random_z": 8.2313,
+   "examples": 4,
+   "keep": true,
+   "reasons": []
+  },
+  {
+   "id": "speaker_recall",
+   "title": "Remembering who is on stage",
+   "clean": 6.843,
+   "reference": 6.7513,
+   "circuit_heads": [
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "circuit_neurons": [
+    [
+     0,
+     631
+    ],
+    [
+     3,
+     464
+    ],
+    [
+     3,
+     416
+    ],
+    [
+     0,
+     540
+    ],
+    [
+     0,
+     697
+    ],
+    [
+     2,
+     212
+    ],
+    [
+     1,
+     216
+    ],
+    [
+     0,
+     754
+    ],
+    [
+     3,
+     411
+    ],
+    [
+     1,
+     601
+    ],
+    [
+     1,
+     103
+    ],
+    [
+     0,
+     544
+    ]
+   ],
+   "circuit_metric": 8.3222,
+   "random_mean": 6.8881,
+   "random_std": 0.098,
+   "circuit_vs_random_z": 14.631,
+   "examples": 1,
+   "keep": false,
+   "reasons": [
+    "the model barely does it: clean 6.84 vs reference 6.75 nats"
+   ]
+  },
+  {
+   "id": "line_end",
+   "title": "Ending a line of verse",
+   "clean": 0.8399,
+   "reference": 2.1833,
+   "circuit_heads": [
+    [
+     0,
+     2
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "circuit_neurons": [
+    [
+     2,
+     235
+    ],
+    [
+     0,
+     549
+    ],
+    [
+     0,
+     235
+    ],
+    [
+     0,
+     252
+    ],
+    [
+     0,
+     736
+    ],
+    [
+     0,
+     227
+    ],
+    [
+     0,
+     304
+    ],
+    [
+     3,
+     542
+    ],
+    [
+     0,
+     72
+    ],
+    [
+     0,
+     645
+    ],
+    [
+     1,
+     519
+    ]
+   ],
+   "circuit_metric": 1.9955,
+   "random_mean": 0.918,
+   "random_std": 0.0498,
+   "circuit_vs_random_z": 21.6399,
+   "examples": 4,
+   "keep": true,
+   "reasons": []
+  }
+ ],
+ "dropped_behaviours": [
+  {
+   "id": "induction",
+   "title": "Copying what came before",
+   "summary": "Shown a run of random tokens twice, the model does no better on the second copy than on the first (11.80 vs 11.39 nats), and no head attends to the token after an earlier occurrence of the current one. At this size and training length the model has not learned in-context copying.",
+   "metric": {
+    "name": "loss on repeated half",
+    "unit": "nats",
+    "clean": 11.7955,
+    "random": 11.3859,
+    "lower_is_better": true
+   },
+   "examples": [],
+   "example_checks": [
+    {
+     "text": "Tybalt, Ganymede, Petruchio, Bardolph, Mercutio; Tybalt, Ganymede, Petruchio, Bardolph, Mercutio",
+     "slots": 27,
+     "clean_loss": 4.6229,
+     "ablated_loss": 4.6229,
+     "clean_top1_acc": 0.3704,
+     "ablated_top1_acc": 0.3704,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "the raven and the lark, the fox and the mole, the owl. the raven and the lark, the fox and the mole, the owl.",
+     "slots": 23,
+     "clean_loss": 4.584,
+     "ablated_loss": 4.584,
+     "clean_top1_acc": 0.0435,
+     "ablated_top1_acc": 0.0435,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "Signior Gremio, Signior Baptista, Lord Lucentio. Signior Gremio, Signior Baptista, Lord Lucentio.",
+     "slots": 27,
+     "clean_loss": 1.5695,
+     "ablated_loss": 1.5695,
+     "clean_top1_acc": 0.7778,
+     "ablated_top1_acc": 0.7778,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "Fennel, rue, columbine, daisies, violets. Fennel, rue, columbine, daisies, violets.",
+     "slots": 23,
+     "clean_loss": 4.4595,
+     "ablated_loss": 4.4595,
+     "clean_top1_acc": 0.0435,
+     "ablated_top1_acc": 0.0435,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "My password is zebra quill marmalade. Again: my password is zebra quill marmalade.",
+     "slots": 17,
+     "clean_loss": 7.0466,
+     "ablated_loss": 7.0466,
+     "clean_top1_acc": 0.0588,
+     "ablated_top1_acc": 0.0588,
+     "flipped": 0,
+     "changes": false
+    }
+   ],
+   "ablations": [
+    {
+     "label": "L0 H0",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.9001
+    },
+    {
+     "label": "L0 H1",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8006
+    },
+    {
+     "label": "L0 H2",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8024
+    },
+    {
+     "label": "L0 H3",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8328
+    },
+    {
+     "label": "L0 H4",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.792
+    },
+    {
+     "label": "L0 H5",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.808
+    },
+    {
+     "label": "L1 H0",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8295
+    },
+    {
+     "label": "L1 H1",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8633
+    },
+    {
+     "label": "L1 H2",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8286
+    },
+    {
+     "label": "L1 H3",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.7964
+    },
+    {
+     "label": "L1 H4",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8459
+    },
+    {
+     "label": "L1 H5",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8459
+    },
+    {
+     "label": "L2 H0",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8862
+    },
+    {
+     "label": "L2 H1",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8333
+    },
+    {
+     "label": "L2 H2",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8066
+    },
+    {
+     "label": "L2 H3",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8241
+    },
+    {
+     "label": "L2 H4",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8158
+    },
+    {
+     "label": "L2 H5",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8443
+    },
+    {
+     "label": "L3 H0",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8052
+    },
+    {
+     "label": "L3 H1",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.853
+    },
+    {
+     "label": "L3 H2",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.7474
+    },
+    {
+     "label": "L3 H3",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8095
+    },
+    {
+     "label": "L3 H4",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.7539
+    },
+    {
+     "label": "L3 H5",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.8715
+    },
+    {
+     "label": "all heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 11.9043
+    }
+   ],
+   "circuit": {
+    "heads": [],
+    "neurons": [],
+    "metric": 11.7955,
+    "random_baseline": {
+     "metric_mean": 11.7955,
+     "metric_std": 0.0,
+     "n": 30,
+     "excludes_circuit": false
+    },
+    "fraction_explained": -0.0,
+    "induction_heads": [],
+    "previous_token_heads": []
+   },
+   "composition": {
+    "induction_score_clean": 0.0,
+    "rows": [],
+    "random_matrix_composition": 0.0724
+   },
+   "natural_text_repeat": {
+    "half": 64,
+    "n_seqs": 32,
+    "first_half_loss": 3.0882,
+    "second_half_loss": 3.1218,
+    "second_half_loss_circuit_ablated": 3.1218
+   },
+   "setup": {
+    "half": 40,
+    "n_seqs": 64,
+    "induction_threshold": 0.3,
+    "feeder_drop": 0.2,
+    "seed": 0
+   }
+  },
+  {
+   "id": "speaker_recall",
+   "title": "Remembering who is on stage",
+   "summary": "Once a character has spoken in the scene, does the model spell their name more easily the next time? The rest of a repeated name costs 6.84 nats per token, against 6.75 for a name not yet used in the window; switching off heads L1 H1, L2 H1, L1 H0, L2 H0 and 12 MLP neurons raises it to 8.32, while the same number of random components gives 6.89 \u00b1 0.10.",
+   "metric": {
+    "name": "loss on the rest of a speaker's name, name used before in the window",
+    "unit": "nats",
+    "clean": 6.843,
+    "random": 6.7513,
+    "random_label": "same, name not used before in the window",
+    "lower_is_better": true,
+    "n_positions": 614
+   },
+   "examples": [
+    "AUTOLYCUS:\nI am a poor fellow, sir.\n\nCLOWN:\nWhat, art thou robbed?\n\nAUTOLYCUS:\nAy, sir.\n\nCLOWN:\nLend me thy hand."
+   ],
+   "example_checks": [
+    {
+     "text": "AUTOLYCUS:\nI am a poor fellow, sir.\n\nCLOWN:\nWhat, art thou robbed?\n\nAUTOLYCUS:\nAy, sir.\n\nCLOWN:\nLend me thy hand.",
+     "slots": 8,
+     "clean_loss": 3.9916,
+     "ablated_loss": 5.587,
+     "clean_top1_acc": 0.625,
+     "ablated_top1_acc": 0.5,
+     "flipped": 1,
+     "changes": true
+    },
+    {
+     "text": "POLIXENES:\nNine changes of the watery star.\n\nLEONTES:\nStay your thanks a while.\n\nPOLIXENES:\nSir, that's to-morrow.\n\nLEONTES:\nWe'll part the time.",
+     "slots": 5,
+     "clean_loss": 0.2482,
+     "ablated_loss": 0.4633,
+     "clean_top1_acc": 0.8,
+     "ablated_top1_acc": 0.8,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "GREMIO:\nGood morrow, neighbour Baptista.\n\nBAPTISTA:\nGood morrow, neighbour Gremio.\n\nGREMIO:\nAnd you, good sir!\n\nBAPTISTA:\nYou are welcome, sir.",
+     "slots": 8,
+     "clean_loss": 0.0177,
+     "ablated_loss": 0.1321,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 0.875,
+     "flipped": 1,
+     "changes": false
+    },
+    {
+     "text": "TRANIO:\nHow now! what's the matter?\n\nBAPTISTA:\nWhat, is the man lunatic?\n\nTRANIO:\nSir, you seem a sober ancient gentleman by your\n",
+     "slots": 2,
+     "clean_loss": 0.1111,
+     "ablated_loss": 0.1612,
+     "clean_top1_acc": 1.0,
+     "ablated_top1_acc": 1.0,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "Pedant:\nThou liest: his father is come from Padua and here\nlooking out at the window.\n\nVINCENTIO:\nArt thou his father?\n\nPedant:\nAy, sir; so his mother says, if I may believe her.\n\n",
+     "slots": 2,
+     "clean_loss": 2.7656,
+     "ablated_loss": 2.1422,
+     "clean_top1_acc": 0.5,
+     "ablated_top1_acc": 0.5,
+     "flipped": 0,
+     "changes": false
+    },
+    {
+     "text": "VINCENTIO:\nWhat is his name?\n\nPETRUCHIO:\nLucentio, gentle sir.\n\nVINCENTIO:\nHappily we met.\n\nPETRUCHIO:\nThe happier for thy son.",
+     "slots": 1,
+     "clean_loss": 24.8219,
+     "ablated_loss": 22.9167,
+     "clean_top1_acc": 0.0,
+     "ablated_top1_acc": 0.0,
+     "flipped": 0,
+     "changes": false
+    }
+   ],
+   "ablations": [
+    {
+     "label": "L0 H0",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8742
+    },
+    {
+     "label": "L0 H1",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8434
+    },
+    {
+     "label": "L0 H2",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8189
+    },
+    {
+     "label": "L0 H3",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8161
+    },
+    {
+     "label": "L0 H4",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8966
+    },
+    {
+     "label": "L0 H5",
+     "kind": "head",
+     "heads": [
+      [
+       0,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.7987
+    },
+    {
+     "label": "L1 H0",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.9781
+    },
+    {
+     "label": "L1 H1",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 7.052
+    },
+    {
+     "label": "L1 H2",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8794
+    },
+    {
+     "label": "L1 H3",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8183
+    },
+    {
+     "label": "L1 H4",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8619
+    },
+    {
+     "label": "L1 H5",
+     "kind": "head",
+     "heads": [
+      [
+       1,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.9096
+    },
+    {
+     "label": "L2 H0",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.9454
+    },
+    {
+     "label": "L2 H1",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 7.0054
+    },
+    {
+     "label": "L2 H2",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8226
+    },
+    {
+     "label": "L2 H3",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8948
+    },
+    {
+     "label": "L2 H4",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8402
+    },
+    {
+     "label": "L2 H5",
+     "kind": "head",
+     "heads": [
+      [
+       2,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8796
+    },
+    {
+     "label": "L3 H0",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.734
+    },
+    {
+     "label": "L3 H1",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       1
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.9206
+    },
+    {
+     "label": "L3 H2",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       2
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.9058
+    },
+    {
+     "label": "L3 H3",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       3
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8925
+    },
+    {
+     "label": "L3 H4",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       4
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8369
+    },
+    {
+     "label": "L3 H5",
+     "kind": "head",
+     "heads": [
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 6.8242
+    },
+    {
+     "label": "L0 N631",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       631
+      ]
+     ],
+     "metric": 7.1703,
+     "estimate": 7.1712
+    },
+    {
+     "label": "L3 N464",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       464
+      ]
+     ],
+     "metric": 7.1435,
+     "estimate": 7.1425
+    },
+    {
+     "label": "L3 N416",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       416
+      ]
+     ],
+     "metric": 6.9275,
+     "estimate": 6.9296
+    },
+    {
+     "label": "L0 N540",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       540
+      ]
+     ],
+     "metric": 6.9063,
+     "estimate": 6.9137
+    },
+    {
+     "label": "L0 N697",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       697
+      ]
+     ],
+     "metric": 6.8988,
+     "estimate": 6.9066
+    },
+    {
+     "label": "L2 N212",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       212
+      ]
+     ],
+     "metric": 6.8956,
+     "estimate": 6.8996
+    },
+    {
+     "label": "L1 N216",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       216
+      ]
+     ],
+     "metric": 6.8844,
+     "estimate": 6.886
+    },
+    {
+     "label": "L0 N754",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       754
+      ]
+     ],
+     "metric": 6.8842,
+     "estimate": 6.8671
+    },
+    {
+     "label": "L3 N411",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       411
+      ]
+     ],
+     "metric": 6.883,
+     "estimate": 6.8738
+    },
+    {
+     "label": "L1 N601",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       601
+      ]
+     ],
+     "metric": 6.8818,
+     "estimate": 6.8629
+    },
+    {
+     "label": "L1 N103",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       103
+      ]
+     ],
+     "metric": 6.8811,
+     "estimate": 6.8798
+    },
+    {
+     "label": "L0 N544",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       544
+      ]
+     ],
+     "metric": 6.8803,
+     "estimate": 6.8777
+    },
+    {
+     "label": "L0 N622",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       622
+      ]
+     ],
+     "metric": 6.8793,
+     "estimate": 6.8778
+    },
+    {
+     "label": "L2 N278",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       278
+      ]
+     ],
+     "metric": 6.878,
+     "estimate": 6.8802
+    },
+    {
+     "label": "L1 N520",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       520
+      ]
+     ],
+     "metric": 6.8772,
+     "estimate": 6.8802
+    },
+    {
+     "label": "L2 N41",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       41
+      ]
+     ],
+     "metric": 6.8769,
+     "estimate": 6.8771
+    },
+    {
+     "label": "L2 N274",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       274
+      ]
+     ],
+     "metric": 6.8765,
+     "estimate": 6.877
+    },
+    {
+     "label": "L3 N89",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       89
+      ]
+     ],
+     "metric": 6.8753,
+     "estimate": 6.8789
+    },
+    {
+     "label": "L0 N535",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       535
+      ]
+     ],
+     "metric": 6.8752,
+     "estimate": 6.8779
+    },
+    {
+     "label": "L0 N395",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       395
+      ]
+     ],
+     "metric": 6.8747,
+     "estimate": 6.8749
+    },
+    {
+     "label": "L3 N425",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       425
+      ]
+     ],
+     "metric": 6.8745,
+     "estimate": 6.8769
+    },
+    {
+     "label": "L0 N735",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       735
+      ]
+     ],
+     "metric": 6.8744,
+     "estimate": 6.8732
+    },
+    {
+     "label": "L1 N160",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       160
+      ]
+     ],
+     "metric": 6.8726,
+     "estimate": 6.8845
+    },
+    {
+     "label": "L1 N695",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       695
+      ]
+     ],
+     "metric": 6.8725,
+     "estimate": 6.8721
+    },
+    {
+     "label": "L0 N443",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       443
+      ]
+     ],
+     "metric": 6.8722,
+     "estimate": 6.8716
+    },
+    {
+     "label": "L0 N113",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       113
+      ]
+     ],
+     "metric": 6.871,
+     "estimate": 6.8709
+    },
+    {
+     "label": "L1 N580",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       580
+      ]
+     ],
+     "metric": 6.871,
+     "estimate": 6.8692
+    },
+    {
+     "label": "L0 N530",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       530
+      ]
+     ],
+     "metric": 6.8702,
+     "estimate": 6.8699
+    },
+    {
+     "label": "L1 N46",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       46
+      ]
+     ],
+     "metric": 6.8698,
+     "estimate": 6.8682
+    },
+    {
+     "label": "L0 N154",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       154
+      ]
+     ],
+     "metric": 6.8691,
+     "estimate": 6.87
+    },
+    {
+     "label": "L2 N346",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       346
+      ]
+     ],
+     "metric": 6.8685,
+     "estimate": 6.8784
+    },
+    {
+     "label": "L0 N193",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       193
+      ]
+     ],
+     "metric": 6.8676,
+     "estimate": 6.8668
+    },
+    {
+     "label": "L2 N594",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       594
+      ]
+     ],
+     "metric": 6.8674,
+     "estimate": 6.8767
+    },
+    {
+     "label": "L3 N698",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       698
+      ]
+     ],
+     "metric": 6.8671,
+     "estimate": 6.869
+    },
+    {
+     "label": "L0 N387",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       387
+      ]
+     ],
+     "metric": 6.8661,
+     "estimate": 6.8668
+    },
+    {
+     "label": "L3 N577",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       577
+      ]
+     ],
+     "metric": 6.8656,
+     "estimate": 6.8731
+    },
+    {
+     "label": "L1 N276",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       1,
+       276
+      ]
+     ],
+     "metric": 6.8652,
+     "estimate": 6.8658
+    },
+    {
+     "label": "L0 N431",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       431
+      ]
+     ],
+     "metric": 6.8645,
+     "estimate": 6.8642
+    },
+    {
+     "label": "L3 N476",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       476
+      ]
+     ],
+     "metric": 6.8642,
+     "estimate": 6.8644
+    },
+    {
+     "label": "L2 N458",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       458
+      ]
+     ],
+     "metric": 6.864,
+     "estimate": 6.8688
+    },
+    {
+     "label": "L0 N706",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       706
+      ]
+     ],
+     "metric": 6.8638,
+     "estimate": 6.8646
+    },
+    {
+     "label": "L2 N2",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       2
+      ]
+     ],
+     "metric": 6.8638,
+     "estimate": 6.8645
+    },
+    {
+     "label": "L0 N656",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       656
+      ]
+     ],
+     "metric": 6.8633,
+     "estimate": 6.8659
+    },
+    {
+     "label": "L0 N458",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       458
+      ]
+     ],
+     "metric": 6.8633,
+     "estimate": 6.8639
+    },
+    {
+     "label": "L2 N39",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       2,
+       39
+      ]
+     ],
+     "metric": 6.8627,
+     "estimate": 6.8644
+    },
+    {
+     "label": "L3 N37",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       37
+      ]
+     ],
+     "metric": 6.8626,
+     "estimate": 6.8649
+    },
+    {
+     "label": "L3 N260",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       3,
+       260
+      ]
+     ],
+     "metric": 6.8612,
+     "estimate": 6.8654
+    },
+    {
+     "label": "L0 N280",
+     "kind": "neuron",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       280
+      ]
+     ],
+     "metric": 6.861,
+     "estimate": 6.863
+    },
+    {
+     "label": "circuit heads",
+     "kind": "group",
+     "heads": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ]
+     ],
+     "neurons": [],
+     "metric": 7.3472
+    },
+    {
+     "label": "circuit neurons",
+     "kind": "group",
+     "heads": [],
+     "neurons": [
+      [
+       0,
+       631
+      ],
+      [
+       3,
+       464
+      ],
+      [
+       3,
+       416
+      ],
+      [
+       0,
+       540
+      ],
+      [
+       0,
+       697
+      ],
+      [
+       2,
+       212
+      ],
+      [
+       1,
+       216
+      ],
+      [
+       0,
+       754
+      ],
+      [
+       3,
+       411
+      ],
+      [
+       1,
+       601
+      ],
+      [
+       1,
+       103
+      ],
+      [
+       0,
+       544
+      ]
+     ],
+     "metric": 7.9393
+    },
+    {
+     "label": "all heads",
+     "kind": "group",
+     "heads": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       1,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       2,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       3,
+       5
+      ]
+     ],
+     "neurons": [],
+     "metric": 10.5854
+    }
+   ],
+   "mlp_layers": [
+    {
+     "layer": 0,
+     "top": [
+      {
+       "label": "L0 N631",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         631
+        ]
+       ],
+       "metric": 7.1703,
+       "estimate": 7.1712
+      },
+      {
+       "label": "L0 N540",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         540
+        ]
+       ],
+       "metric": 6.9063,
+       "estimate": 6.9137
+      },
+      {
+       "label": "L0 N697",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         697
+        ]
+       ],
+       "metric": 6.8988,
+       "estimate": 6.9066
+      },
+      {
+       "label": "L0 N754",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         754
+        ]
+       ],
+       "metric": 6.8842,
+       "estimate": 6.8671
+      },
+      {
+       "label": "L0 N544",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         0,
+         544
+        ]
+       ],
+       "metric": 6.8803,
+       "estimate": 6.8777
+      }
+     ],
+     "all_neurons_metric": 11.8656
+    },
+    {
+     "layer": 1,
+     "top": [
+      {
+       "label": "L1 N216",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         216
+        ]
+       ],
+       "metric": 6.8844,
+       "estimate": 6.886
+      },
+      {
+       "label": "L1 N601",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         601
+        ]
+       ],
+       "metric": 6.8818,
+       "estimate": 6.8629
+      },
+      {
+       "label": "L1 N103",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         103
+        ]
+       ],
+       "metric": 6.8811,
+       "estimate": 6.8798
+      },
+      {
+       "label": "L1 N520",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         520
+        ]
+       ],
+       "metric": 6.8772,
+       "estimate": 6.8802
+      },
+      {
+       "label": "L1 N160",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         1,
+         160
+        ]
+       ],
+       "metric": 6.8726,
+       "estimate": 6.8845
+      }
+     ],
+     "all_neurons_metric": 6.2021
+    },
+    {
+     "layer": 2,
+     "top": [
+      {
+       "label": "L2 N212",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         212
+        ]
+       ],
+       "metric": 6.8956,
+       "estimate": 6.8996
+      },
+      {
+       "label": "L2 N278",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         278
+        ]
+       ],
+       "metric": 6.878,
+       "estimate": 6.8802
+      },
+      {
+       "label": "L2 N41",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         41
+        ]
+       ],
+       "metric": 6.8769,
+       "estimate": 6.8771
+      },
+      {
+       "label": "L2 N274",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         274
+        ]
+       ],
+       "metric": 6.8765,
+       "estimate": 6.877
+      },
+      {
+       "label": "L2 N346",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         2,
+         346
+        ]
+       ],
+       "metric": 6.8685,
+       "estimate": 6.8784
+      }
+     ],
+     "all_neurons_metric": 6.2108
+    },
+    {
+     "layer": 3,
+     "top": [
+      {
+       "label": "L3 N464",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         464
+        ]
+       ],
+       "metric": 7.1435,
+       "estimate": 7.1425
+      },
+      {
+       "label": "L3 N416",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         416
+        ]
+       ],
+       "metric": 6.9275,
+       "estimate": 6.9296
+      },
+      {
+       "label": "L3 N411",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         411
+        ]
+       ],
+       "metric": 6.883,
+       "estimate": 6.8738
+      },
+      {
+       "label": "L3 N89",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         89
+        ]
+       ],
+       "metric": 6.8753,
+       "estimate": 6.8789
+      },
+      {
+       "label": "L3 N425",
+       "kind": "neuron",
+       "heads": [],
+       "neurons": [
+        [
+         3,
+         425
+        ]
+       ],
+       "metric": 6.8745,
+       "estimate": 6.8769
+      }
+     ],
+     "all_neurons_metric": 6.508
+    }
+   ],
+   "circuit": {
+    "heads": [
+     [
+      1,
+      1
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      2,
+      0
+     ]
+    ],
+    "neurons": [
+     [
+      0,
+      631
+     ],
+     [
+      3,
+      464
+     ],
+     [
+      3,
+      416
+     ],
+     [
+      0,
+      540
+     ],
+     [
+      0,
+      697
+     ],
+     [
+      2,
+      212
+     ],
+     [
+      1,
+      216
+     ],
+     [
+      0,
+      754
+     ],
+     [
+      3,
+      411
+     ],
+     [
+      1,
+      601
+     ],
+     [
+      1,
+      103
+     ],
+     [
+      0,
+      544
+     ]
+    ],
+    "metric": 8.3222,
+    "random_baseline": {
+     "metric_mean": 6.8881,
+     "metric_std": 0.098,
+     "n": 30,
+     "excludes_circuit": true
+    },
+    "fraction_explained": -16.1212,
+    "all_heads_metric": 10.5854
+   }
+  }
+ ],
+ "analysis": {
+  "seed": 0,
+  "calibrated_here": false,
+  "ablation_mode": "mean"
+ }
+}
